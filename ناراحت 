@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="fa" dir="rtl">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2f7be8">
+<title>ناراحت 😢</title>
+<style>
+  :root{
+    --p1:#2b7de9; --p2:#5a6cf3; --bg:#e6edf5;
+    --in:#ffffff; --out:#d6ecff; --dm-in:#fff4d9; --dm-out:#ffe9b8;
+    --txt:#1f2933; --muted:#8593a3; --ring:#2b7de9;
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0}
+  body{
+    background:#cfd9e6; color:var(--txt);
+    font-family:Tahoma,"Vazirmatn",system-ui,sans-serif; font-size:15px;
+  }
+  .hidden{display:none !important}
+  input,button{font:inherit;color:inherit}
+  button{border:0;cursor:pointer;background:none}
+
+  /* ---------- ورود ---------- */
+  #login{
+    height:100%; display:flex; flex-direction:column; align-items:center;
+    justify-content:center; gap:18px; padding:24px; text-align:center; color:#fff;
+    background:linear-gradient(160deg,var(--p1),var(--p2));
+  }
+  .logo{
+    width:96px;height:96px;border-radius:28px;background:#fff;display:flex;
+    align-items:center;justify-content:center;font-size:54px;
+    box-shadow:0 10px 30px rgba(0,0,0,.2);
+  }
+  #login h1{margin:0;font-size:30px}
+  #login p{margin:0;opacity:.85;font-size:14px}
+  #loginBox{
+    width:min(340px,100%); background:#fff; border-radius:20px; padding:18px;
+    display:flex; flex-direction:column; gap:12px; color:var(--txt);
+    box-shadow:0 10px 30px rgba(0,0,0,.2);
+  }
+  #nameIn{
+    border:1.5px solid #dbe3ec; border-radius:12px; padding:13px 14px; outline:none;
+    background:#f6f9fc; width:100%;
+  }
+  #nameIn:focus{border-color:var(--ring);background:#fff}
+  #srvIn{border:1.5px solid #dbe3ec;border-radius:12px;padding:13px 14px;outline:none;background:#f6f9fc;width:100%;font-size:13px}
+  #srvIn:focus{border-color:var(--ring);background:#fff}
+  #joinBtn:disabled{opacity:.7}
+  #joinBtn{
+    background:linear-gradient(135deg,var(--p1),var(--p2)); color:#fff;
+    padding:13px; border-radius:12px; font-weight:bold;
+  }
+  #err{color:#d64545;min-height:1.2em;font-size:13px}
+  .hint{font-size:12px !important;opacity:.75 !important;line-height:1.8}
+
+  /* ---------- چت ---------- */
+  #chat{
+    height:100%; max-width:560px; margin:0 auto; display:flex; flex-direction:column;
+    background:var(--bg); box-shadow:0 0 40px rgba(0,0,0,.15); position:relative;
+  }
+  header{
+    background:linear-gradient(135deg,var(--p1),var(--p2)); color:#fff;
+    padding:10px 14px; display:flex; align-items:center; gap:12px;
+    padding-top:max(10px,env(safe-area-inset-top));
+  }
+  .av{
+    flex:0 0 auto; border-radius:50%; color:#fff; display:flex; align-items:center;
+    justify-content:center; font-weight:bold;
+  }
+  header .av{width:42px;height:42px;font-size:18px}
+  #hText{flex:1;min-width:0}
+  #hTitle{font-weight:bold;font-size:16px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  #hSub{font-size:12px;opacity:.85;margin-top:2px}
+  #hBack{color:#fff;font-size:22px;padding:4px 8px}
+
+  /* لیست کاربران */
+  #users{
+    background:#fff; display:flex; gap:14px; overflow-x:auto; padding:10px 14px;
+    border-bottom:1px solid #dde5ee; scrollbar-width:none;
+  }
+  #users::-webkit-scrollbar{display:none}
+  .u{
+    flex:0 0 auto; width:58px; text-align:center; cursor:pointer; user-select:none;
+  }
+  .u .av{
+    width:50px;height:50px;font-size:20px;margin:0 auto 4px;position:relative;
+    border:3px solid transparent; background-clip:padding-box;
+  }
+  .u.sel .av{box-shadow:0 0 0 2.5px var(--ring)}
+  .u .av::after{
+    content:"";position:absolute;bottom:0;left:0;width:12px;height:12px;border-radius:50%;
+    background:#3ecf6e;border:2px solid #fff;
+  }
+  .u span{display:block;font-size:11px;color:#4a5866;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+  .u.me{cursor:default}
+
+  /* پیام‌ها */
+  #log{
+    flex:1; overflow-y:auto; padding:12px 10px; display:flex; flex-direction:column; gap:6px;
+    background-color:var(--bg);
+    background-image:
+      radial-gradient(circle at 20px 20px, rgba(43,125,233,.07) 2px, transparent 3px),
+      radial-gradient(circle at 50px 52px, rgba(90,108,243,.06) 3px, transparent 4px);
+    background-size:70px 70px;
+  }
+  .m{
+    max-width:82%; padding:7px 11px 5px; border-radius:16px; line-height:1.75;
+    word-wrap:break-word; overflow-wrap:anywhere; position:relative;
+    box-shadow:0 1px 1px rgba(0,0,0,.08);
+  }
+  .m.me{align-self:flex-start;background:var(--out);border-bottom-right-radius:4px}
+  .m.other{align-self:flex-end;background:var(--in);border-bottom-left-radius:4px}
+  .m.dm.me{background:var(--dm-out)}
+  .m.dm.other{background:var(--dm-in)}
+  .m .who{font-size:12px;font-weight:bold;margin-bottom:1px}
+  .m .tag{font-size:11px;color:#b07a10;margin-bottom:1px}
+  .m .body{white-space:pre-wrap}
+  .m .meta{
+    display:flex;gap:4px;justify-content:flex-end;font-size:10.5px;color:var(--muted);
+    margin-top:1px;direction:ltr;
+  }
+  .m.me .meta .tick{color:#3b9be8}
+  .sys{
+    align-self:center;background:rgba(80,100,125,.35);color:#fff;font-size:12px;
+    padding:3px 12px;border-radius:999px;margin:4px 0;
+  }
+
+  /* نوار ورودی */
+  footer{
+    background:#fff; padding:8px 8px max(8px,env(safe-area-inset-bottom));
+    border-top:1px solid #dde5ee;
+  }
+  #emojis{
+    display:flex;gap:4px;justify-content:space-around;padding:4px 0 8px;font-size:24px;
+  }
+  #emojis button{font-size:24px;padding:2px 6px;border-radius:10px}
+  #emojis button:active{background:#eef3f9}
+  #row{display:flex;align-items:center;gap:8px}
+  #msgWrap{
+    flex:1;display:flex;align-items:center;background:#f0f4f9;border-radius:24px;
+    padding:0 6px 0 14px;
+  }
+  #msgIn{
+    flex:1;border:0;background:none;outline:none;padding:12px 4px;min-width:0;
+  }
+  #emoBtn{font-size:22px;padding:4px 6px}
+  #sendBtn{
+    width:46px;height:46px;border-radius:50%;flex:0 0 auto;display:flex;
+    align-items:center;justify-content:center;
+    background:linear-gradient(135deg,var(--p1),var(--p2));
+    box-shadow:0 3px 8px rgba(43,125,233,.4);
+  }
+  #sendBtn svg{width:22px;height:22px;fill:#fff;transform:scaleX(-1)}
+  #sendBtn:active{transform:scale(.94)}
+</style>
+</head>
+<body>
+
+<div id="login">
+  <div class="logo">😢</div>
+  <h1>ناراحت</h1>
+  <p>پیام‌رسان آدمای دلگیر</p>
+  <div id="loginBox">
+    <input id="nameIn" maxlength="20" placeholder="اسمت چیه؟" autocomplete="off">
+    <input id="srvIn" class="hidden" dir="ltr" placeholder="آدرس سرور، مثلاً narahat.onrender.com" autocomplete="off" spellcheck="false">
+    <button id="joinBtn">ورود</button>
+    <div id="err"></div>
+  </div>
+  <p id="fileHint" class="hint hidden">این فایل مستقیم باز شده؛ آدرس سرور ناراحت رو بالا بنویس.</p>
+</div>
+
+<div id="chat" class="hidden">
+  <header>
+    <button id="hBack" class="hidden" title="برگشت">→</button>
+    <div id="hAv" class="av">😢</div>
+    <div id="hText">
+      <div id="hTitle"></div>
+      <div id="hSub"></div>
+    </div>
+  </header>
+
+  <div id="users"></div>
+  <div id="log"></div>
+
+  <footer>
+    <div id="emojis" class="hidden"></div>
+    <div id="row">
+      <div id="msgWrap">
+        <input id="msgIn" placeholder="پیام" autocomplete="off">
+        <button id="emoBtn" title="ایموجی">😊</button>
+      </div>
+      <button id="sendBtn" title="ارسال">
+        <svg viewBox="0 0 24 24"><path d="M2.01 21 23 12 2.01 3 2 10l15 2-15 2z"/></svg>
+      </button>
+    </div>
+  </footer>
+</div>
+
+<script>
+(() => {
+  const $ = id => document.getElementById(id);
+  const EMOJIS = ["😢","😭","😔","💔","😂","❤️","👍","🔥"];
+  const onFile = location.protocol === "file:";
+
+  let me = null, target = null, users = new Set();
+  let ws = null, wantName = null, wantUrl = null;
+  let entered = false, lost = false, gotErr = false, retryTimer = null;
+
+  const hue = s => { let h = 0; for (const c of s) h = (h * 31 + c.codePointAt(0)) % 360; return h; };
+  const color = s => `hsl(${hue(s)} 55% 48%)`;
+  const initial = s => [...s][0] || "?";
+  const nowTime = () => new Date().toLocaleTimeString("fa-IR", { hour: "2-digit", minute: "2-digit" });
+
+  function store(k, v) {
+    try {
+      if (v === undefined) return localStorage.getItem(k);
+      localStorage.setItem(k, v);
+    } catch (e) { return null; }
+  }
+
+  function avatar(name) {
+    const a = document.createElement("div");
+    a.className = "av";
+    a.style.background = color(name);
+    a.textContent = initial(name);
+    return a;
+  }
+
+  /* ---------- آدرس سرور ---------- */
+  function serverUrl() {
+    if (!onFile) return (location.protocol === "https:" ? "wss://" : "ws://") + location.host + "/ws";
+    let s = $("srvIn").value.trim();
+    if (!s) return null;
+    if (!/^wss?:\/\//i.test(s)) {
+      s = (/^(localhost|127\.|192\.168\.|10\.|\d+\.\d+\.\d+\.\d+)/i.test(s) ? "ws://" : "wss://") + s;
+    }
+    try {
+      const u = new URL(s);
+      if (u.pathname === "/" || u.pathname === "") u.pathname = "/ws";
+      return u.toString();
+    } catch (e) { return null; }
+  }
+
+  /* ---------- اتصال ---------- */
+  const post = o => { if (ws && ws.readyState === 1) ws.send(JSON.stringify(o)); };
+  const loginErr = t => { $("err").textContent = t; };
+  const busy = b => { $("joinBtn").disabled = b; $("joinBtn").textContent = b ? "در حال اتصال..." : "ورود"; };
+
+  function join() {
+    const name = $("nameIn").value.trim().slice(0, 20);
+    if (!name) { loginErr("یه اسم بنویس 😢"); return; }
+    const url = serverUrl();
+    if (!url) { loginErr("آدرس سرور رو بنویس 😢"); return; }
+    loginErr("");
+    wantName = name; wantUrl = url;
+    if (onFile) store("narahat-server", $("srvIn").value.trim());
+    busy(true);
+    open();
+  }
+
+  function open() {
+    clearTimeout(retryTimer);
+    let sock;
+    try { sock = new WebSocket(wantUrl); } catch (e) { loginErr("آدرس سرور درست نیست 😢"); busy(false); return; }
+    ws = sock;
+    gotErr = false;
+    sock.onopen = () => { if (ws === sock) post({ type: "join", name: wantName }); };
+    sock.onmessage = e => {
+      if (ws !== sock) return;
+      let m; try { m = JSON.parse(e.data); } catch (err) { return; }
+      handle(m);
+    };
+    sock.onclose = () => {
+      if (ws !== sock) return;
+      if (!entered) {
+        if (!gotErr) loginErr("وصل نشدم 😢 آدرس سرور رو چک کن");
+        busy(false);
+        return;
+      }
+      if (!lost) { lost = true; sys("ارتباط قطع شد، دارم دوباره وصل می‌شم..."); }
+      retryTimer = setTimeout(open, 3000);
+    };
+  }
+
+  /* ---------- دریافت ---------- */
+  function handle(m) {
+    switch (m.type) {
+      case "welcome":
+        if (!entered) {
+          entered = true; me = wantName;
+          $("login").classList.add("hidden");
+          $("chat").classList.remove("hidden");
+          sys(m.text);
+          renderAll();
+          $("msgIn").focus();
+        } else if (lost) {
+          lost = false; sys("دوباره وصل شدیم ✅");
+        }
+        busy(false);
+        break;
+      case "error":
+        gotErr = true;
+        if (!entered) loginErr(m.text);
+        break;
+      case "users":
+        users = new Set(m.users);
+        if (target && !users.has(target)) setTarget(null); else renderAll();
+        break;
+      case "system": sys(m.text); break;
+      case "msg":
+        bubble({ mine: m.from === me, text: m.text, from: m.from });
+        break;
+      case "dm": {
+        const mine = m.from === me;
+        bubble({ mine, text: m.text, from: m.from, dmLabel: mine ? "به " + m.to : "از " + m.from });
+        break;
+      }
+    }
+  }
+
+  /* ---------- رندر ---------- */
+  function renderHeader() {
+    const av = $("hAv");
+    if (target) {
+      av.style.background = color(target);
+      av.textContent = initial(target);
+      $("hTitle").textContent = target;
+      $("hSub").textContent = "پیام خصوصی 🔒";
+      $("hBack").classList.remove("hidden");
+    } else {
+      av.style.background = "rgba(255,255,255,.25)";
+      av.textContent = "😢";
+      $("hTitle").textContent = "گروه ناراحت‌ها";
+      $("hSub").textContent = users.size + " نفر آنلاین";
+      $("hBack").classList.add("hidden");
+    }
+  }
+
+  function renderUsers() {
+    const box = $("users");
+    box.innerHTML = "";
+    [...users].sort().forEach(u => {
+      const el = document.createElement("div");
+      el.className = "u" + (u === me ? " me" : "") + (u === target ? " sel" : "");
+      el.appendChild(avatar(u));
+      const n = document.createElement("span");
+      n.textContent = u === me ? "تو" : u;
+      el.appendChild(n);
+      if (u !== me) el.onclick = () => setTarget(target === u ? null : u);
+      box.appendChild(el);
+    });
+  }
+
+  const renderAll = () => { renderHeader(); renderUsers(); };
+
+  function setTarget(u) {
+    target = u;
+    renderAll();
+    $("msgIn").placeholder = u ? "پیام خصوصی به " + u : "پیام";
+    $("msgIn").focus();
+  }
+
+  function scrollDown() { const l = $("log"); l.scrollTop = l.scrollHeight; }
+
+  function sys(text) {
+    const d = document.createElement("div");
+    d.className = "sys";
+    d.textContent = text;
+    $("log").appendChild(d);
+    scrollDown();
+  }
+
+  function bubble({ mine, text, from, dmLabel }) {
+    const d = document.createElement("div");
+    d.className = "m " + (mine ? "me" : "other") + (dmLabel ? " dm" : "");
+    if (!mine && from) {
+      const w = document.createElement("div");
+      w.className = "who";
+      w.style.color = color(from);
+      w.textContent = from;
+      d.appendChild(w);
+    }
+    if (dmLabel) {
+      const t = document.createElement("div");
+      t.className = "tag";
+      t.textContent = "🔒 " + dmLabel;
+      d.appendChild(t);
+    }
+    const b = document.createElement("div");
+    b.className = "body";
+    b.dir = "auto";
+    b.textContent = text;
+    d.appendChild(b);
+    const meta = document.createElement("div");
+    meta.className = "meta";
+    meta.innerHTML = "<span></span>" + (mine ? '<span class="tick">✓✓</span>' : "");
+    meta.firstChild.textContent = nowTime();
+    d.appendChild(meta);
+    $("log").appendChild(d);
+    scrollDown();
+  }
+
+  /* ---------- ارسال ---------- */
+  function send() {
+    const text = $("msgIn").value.trim().slice(0, 2000);
+    if (!text || !entered) return;
+    if (!ws || ws.readyState !== 1) { sys("وصل نیستم 😢 چند ثانیه صبر کن"); return; }
+    if (target) {
+      if (!users.has(target)) { sys(target + " آنلاین نیست 😔"); setTarget(null); return; }
+      post({ type: "dm", to: target, text });
+    } else {
+      post({ type: "msg", text });
+    }
+    $("msgIn").value = "";
+    $("emojis").classList.add("hidden");
+  }
+
+  /* ---------- ایموجی و رویدادها ---------- */
+  EMOJIS.forEach(em => {
+    const b = document.createElement("button");
+    b.textContent = em;
+    b.onclick = () => { $("msgIn").value += em; $("msgIn").focus(); };
+    $("emojis").appendChild(b);
+  });
+  $("emoBtn").onclick = () => $("emojis").classList.toggle("hidden");
+  $("joinBtn").onclick = join;
+  $("nameIn").addEventListener("keydown", e => { if (e.key === "Enter") join(); });
+  $("srvIn").addEventListener("keydown", e => { if (e.key === "Enter") join(); });
+  $("sendBtn").onclick = send;
+  $("msgIn").addEventListener("keydown", e => { if (e.key === "Enter") send(); });
+  $("hBack").onclick = () => setTarget(null);
+
+  if (onFile) {
+    $("srvIn").classList.remove("hidden");
+    $("srvIn").value = store("narahat-server") || "";
+    $("fileHint").classList.remove("hidden");
+  }
+  $("nameIn").focus();
+})();
+</script>
+</body>
+</html>
