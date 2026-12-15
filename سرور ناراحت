@@ -1,0 +1,113 @@
+"""ناراحت - سرور آنلاین (WebSocket + سرو کردن صفحه)
+
+اجرا:   python server.py
+پورت:   متغیر محیطی PORT (پیش‌فرض 8080)
+صفحه:   http://localhost:8080/
+سوکت:   ws://localhost:8080/ws
+"""
+import json
+import os
+import pathlib
+
+from aiohttp import WSMsgType, web
+
+BASE = pathlib.Path(__file__).parent
+PORT = int(os.environ.get("PORT", "8080"))
+MAX_USERS = 200
+
+clients = {}  # name -> WebSocketResponse
+
+
+async def send(ws, obj):
+    await ws.send_str(json.dumps(obj, ensure_ascii=False))
+
+
+async def broadcast(obj, exclude=None):
+    for name, ws in list(clients.items()):
+        if name == exclude:
+            continue
+        try:
+            await send(ws, obj)
+        except Exception:
+            clients.pop(name, None)
+
+
+async def ws_handler(request):
+    ws = web.WebSocketResponse(heartbeat=25, max_msg_size=16 * 1024)
+    await ws.prepare(request)
+    name = None
+    try:
+        async for raw in ws:
+            if raw.type != WSMsgType.TEXT:
+                continue
+            try:
+                msg = json.loads(raw.data)
+            except ValueError:
+                continue
+            if not isinstance(msg, dict):
+                continue
+
+            # ---- ورود ----
+            if name is None:
+                if msg.get("type") != "join":
+                    continue
+                wanted = str(msg.get("name", "")).strip()[:20]
+                if not wanted:
+                    await send(ws, {"type": "error", "text": "یه اسم بنویس 😢"})
+                    break
+                if wanted in clients:
+                    await send(ws, {"type": "error", "text": "این اسم قبلاً گرفته شده 😢"})
+                    break
+                if len(clients) >= MAX_USERS:
+                    await send(ws, {"type": "error", "text": "سرور پره، بعداً بیا 😔"})
+                    break
+                name = wanted
+                clients[name] = ws
+                await send(ws, {"type": "welcome", "text": f"سلام {name}، به ناراحت خوش اومدی 😢"})
+                await broadcast({"type": "system", "text": f"{name} وارد شد و ناراحت شد"}, exclude=name)
+                await broadcast({"type": "users", "users": sorted(clients)})
+                continue
+
+            # ---- پیام ----
+            text = str(msg.get("text", "")).strip()[:2000]
+            if not text:
+                continue
+            if msg.get("type") == "dm":
+                to = msg.get("to")
+                if to in clients and to != name:
+                    pkt = {"type": "dm", "from": name, "to": to, "text": text}
+                    await send(clients[to], pkt)
+                    await send(ws, pkt)
+                else:
+                    await send(ws, {"type": "system", "text": f"{to} آنلاین نیست 😔"})
+            elif msg.get("type") == "msg":
+                await broadcast({"type": "msg", "from": name, "text": text})
+    finally:
+        if name and clients.get(name) is ws:
+            del clients[name]
+            await broadcast({"type": "system", "text": f"{name} رفت... تنها موندیم 💔"})
+            await broadcast({"type": "users", "users": sorted(clients)})
+    return ws
+
+
+async def index(request):
+    return web.FileResponse(BASE / "narahat.html")
+
+
+async def health(request):
+    return web.json_response({"ok": True, "online": len(clients)})
+
+
+def make_app():
+    app = web.Application()
+    app.add_routes([
+        web.get("/", index),
+        web.get("/ws", ws_handler),
+        web.get("/healthz", health),
+    ])
+    return app
+
+
+if __name__ == "__main__":
+    print(f"سرور ناراحت روی پورت {PORT} بالاست")
+    web.run_app(make_app(), host="0.0.0.0", port=PORT, print=None)
